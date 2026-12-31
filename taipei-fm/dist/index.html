@@ -12,16 +12,19 @@
   <link rel="apple-touch-icon" href="./icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/sans-700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="./art/golden.webp" as="image" media="(min-aspect-ratio: 4/5)">
-  <link rel="preload" href="./art/golden-portrait.webp" as="image" media="(max-aspect-ratio: 4/5)">
+  <link rel="preload" href="./art/poyi.webp" as="image" media="(min-aspect-ratio: 4/5)">
+  <link rel="preload" href="./art/poyi-portrait.webp" as="image" media="(max-aspect-ratio: 4/5)">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./arcade.css">
+  <link rel="stylesheet" href="./studio.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <main id="app" aria-label="Taipei FM">
     <div class="art" id="art">
-      <picture class="skyline" data-id="golden"><source media="(max-aspect-ratio: 4/5)" srcset="./art/golden-portrait.webp"><img alt="" src="./art/golden.webp" fetchpriority="high"></picture>
+      <picture class="skyline" data-id="poyi"><source media="(max-aspect-ratio: 4/5)" srcset="./art/poyi-portrait.webp"><img alt="" src="./art/poyi.webp" fetchpriority="high"></picture>
       <canvas aria-hidden="true" id="weather"></canvas>
+      <button id="pads" aria-label="Open Beat Studio" title="Make a beat" hidden></button>
       <button id="cat" aria-label="Say hello to the cat" title="Say hello" type="button"></button>
     </div>
     <div class="shade"></div>
@@ -29,21 +32,25 @@
       <h1><img src="./radio.svg" alt=""><span id="brand" aria-hidden="true"></span><span class="sr">Taipei FM</span></h1>
       <div class="tools">
         <div class="clock"><span data-icon="map"></span><span>Taipei</span> <time id="time"></time></div>
+        <button class="glass" id="games" aria-label="Poyi’s Arcade" aria-haspopup="dialog" title="Poyi’s Arcade (A)"><span data-icon="game"></span><span class="name">Arcade</span></button>
         <button class="glass" id="timer" aria-label="Timer" aria-haspopup="dialog"><span data-icon="timer"></span><span class="name">Timer</span></button>
         <button class="glass" id="mixer" aria-label="Sound mixer" aria-haspopup="dialog"><span data-icon="sliders"></span><span class="name">Mixer</span></button>
         <button class="glass square" id="expand" aria-label="Enter cinema mode" title="Cinema mode (F)"><span data-icon="expand"></span></button>
       </div>
     </header>
-    <button id="reveal" hidden aria-label="Show player controls"><span data-icon="shrink"></span></button>
+    <div id="cinemaTools" hidden>
+      <a download id="wallpaper" title="Save wallpaper" aria-label="Save wallpaper"><span data-icon="download"></span></a>
+      <button id="reveal" aria-label="Show player controls"><span data-icon="shrink"></span></button>
+    </div>
     <div id="timerStatus" hidden><span data-icon="timer"></span><span></span></div>
     <section class="deck" aria-label="Radio player">
       <div class="player">
         <div class="track">
           <div class="track-heading">
-            <h2 id="title" aria-live="polite">Golden Hour</h2>
+            <h2 id="title" aria-live="polite">Soft Paws</h2>
             <button id="like" title="Favorite" aria-label="Favorite" aria-pressed="false"><span data-icon="heart"></span></button>
           </div>
-          <div class="track-info"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="genre">Lo-fi beats</span><span class="divider">·</span><span id="place">Dadaocheng</span></div>
+          <div class="track-info"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="genre">Lo-fi pop</span><span class="divider">·</span><span id="place">Taipei</span></div>
         </div>
         <div class="transport">
           <button id="shuffle" class="small" aria-label="Shuffle" aria-pressed="false" title="Shuffle (S)"><span data-icon="shuffle"></span></button>
@@ -59,8 +66,8 @@
         </div>
         <div class="progress">
           <span id="elapsed">0:00</span>
-          <input id="seek" aria-label="Seek" type="range" min="0" max="142" step="0.1" value="0">
-          <span id="total">2:22</span>
+          <input id="seek" aria-label="Seek" type="range" min="0" max="138" step="0.1" value="0">
+          <span id="total">2:18</span>
         </div>
       </div>
       <nav id="scenes" aria-label="Choose a scene"></nav>
@@ -71,6 +78,15 @@
   <dialog id="panel" aria-labelledby="panelTitle">
     <div class="panel-top"><h2 id="panelTitle"></h2><button id="close" aria-label="Close"><span data-icon="close"></span></button></div>
     <div id="panelBody"></div>
+  </dialog>
+  <dialog id="arcade" aria-labelledby="cabinetTitle">
+    <div class="cabinet-bar">
+      <button id="arcadeBack" aria-label="Back to radio"><span data-icon="back"></span></button>
+      <h2 id="cabinetTitle">Poyi’s Arcade</h2>
+      <div id="cabinetTools"></div>
+    </div>
+    <div id="cabinet"></div>
+    <div id="stampToast" role="status" hidden></div>
   </dialog>
   <noscript>Please turn on JavaScript to play Taipei FM.</noscript>
 </body>

@@ -4,9 +4,16 @@ export const tracks = [
   {id:'cafe',   title:'Coffee for Two',  scene:'Rainy Café',    genre:'Jazzhop',      place:'Yongkang St.',  duration:146.4},
   {id:'train',  title:'Window Seat',     scene:'Last Train',    genre:'Downtempo',    place:'Wenhu Line',   duration:143.7},
   {id:'code',   title:'Midnight Commit', scene:'Midnight Desk', genre:'Ambient beats',place:'Neihu',        duration:165},
-  {id:'sky',    title:'A Year in Lights',scene:'New Year',      genre:'Indie pop',    place:'Xinyi',        duration:116}
+  {id:'sky',    title:'A Year in Lights',scene:'New Year',      genre:'Indie pop',    place:'Xinyi',        duration:116},
+  {id:'poyi',   title:'Soft Paws',       scene:'Poyi’s Place',  genre:'Lo-fi pop',    place:'Taipei',       duration:138},
+  {id:'nap',    title:'Upside Down',     scene:'Power Nap',     genre:'Bossa nova',   place:'At home',      duration:147},
+  {id:'duo',    title:'Extra Life',      scene:'Night Market',  genre:'Synthwave',    place:'Raohe St.',    duration:133}
 ];
-export const bonus = tracks.length-1;
+// Preserve the original indices saved in queue snapshots. Display order is independent.
+export const bonus = 5;
+export const home = 6;
+export const prize = 8;
+const order = [home,0,1,2,7,3,4,bonus,prize];
 export const clamp = (n, min, max) => Math.min(max,Math.max(min,n));
 export function clock(seconds) {
   const value = Math.max(0,Math.floor(seconds || 0));
@@ -19,6 +26,7 @@ export class Queue {
   constructor(state={}, random=Math.random) {
     this.random = random;
     this.bonus = state.bonus === true;
+    this.prize = state.prize === true;
     this.liked = new Set(this.all.filter(i=>Array.isArray(state.liked)&&state.liked.includes(i)));
     this.favorites = !!(state.favorites && this.liked.size);
     this.index = this.list.includes(state.index)?state.index:this.list[0];
@@ -26,12 +34,12 @@ export class Queue {
     this.repeat = state.repeat === true;
     this.reset();
   }
-  get all() {return tracks.map((_,i)=>i).filter(i=>this.bonus||i!==bonus)}
+  get all() {return order.filter(i=>(this.bonus||i!==bonus)&&(this.prize||i!==prize))}
   get list() {return this.favorites?this.all.filter(i=>this.liked.has(i)):this.all}
   get current() {return tracks[this.index]}
   snapshot() {
-    const {index,bonus,shuffle,repeat,favorites}=this;
-    return {index,bonus,shuffle,repeat,favorites,liked:[...this.liked]};
+    const {index,bonus,prize,shuffle,repeat,favorites}=this;
+    return {index,bonus,prize,shuffle,repeat,favorites,liked:[...this.liked]};
   }
   reset(){ this.history=[]; this.ahead=[]; this.bag=[]; }
   select(index, favorites = this.favorites) {

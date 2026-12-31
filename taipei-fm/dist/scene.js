@@ -7,7 +7,9 @@ export function setupScene(art, cat, canvas, state) {
   const sparks=Array.from({length:84},()=>[Math.random(),Math.random(),Math.random(),Math.random()]);
   const notes=['0011111','0010001','0010001','1110111','1110111','0100010'];
   const heart=['0110110','1111111','1111111','0111110','0011100','0001000'];
-  let id='golden',W,H,left,top,w,h,frame,previous=-100,birth=-5000;
+  const pads=document.getElementById('pads');
+  let suspended=false;
+  let id='poyi',W,H,left,top,w,h,frame,previous=-100,birth=-5000;
   const toX=x=>left+x*w, toY=y=>top+y*h;
   function resize(){
     W=art.clientWidth;H=art.clientHeight;
@@ -20,9 +22,17 @@ export function setupScene(art, cat, canvas, state) {
     const aspect=portrait.matches?2/3:1672/941;
     w=Math.max(W,H*aspect);h=w/aspect;
     left=(W-w)*x;top=(H-h)*y;
-    const [cx,cy,cw,ch]=portrait.matches
+    const spots=portrait.matches
+      ?{poyi:[.54,.35,.33,.205],nap:[.21,.37,.66,.24],duo:[.445,.405,.47,.22]}
+      :{poyi:[.603,.21,.25,.43],nap:[.31,.408,.56,.32],duo:[.522,.29,.37,.40]};
+    const [cx,cy,cw,ch]=spots[id]||(portrait.matches
       ? (id==='code'?[.54,.45,.38,.19]:[.59,.36,.24,.27])
-      : (id==='code'?[.635,.396,.245,.269]:[.65,.255,.147,.427]);
+      : (id==='code'?[.635,.396,.245,.269]:[.65,.255,.147,.427]));
+    pads.hidden=id!=='poyi';
+    if(!pads.hidden){
+      const [x,y,a,b]=portrait.matches?[.50,.555,.274,.082]:[.55,.648,.24,.105];
+      Object.assign(pads.style,{left:toX(x)+'px',top:toY(y)+'px',width:w*a+'px',height:h*b+'px'});
+    }
     Object.assign(cat.style,{left:toX(cx)+'px',top:toY(cy+(id==='train' ? 0.045:0))+'px',width:w*cw+'px',height:h*ch+'px'});
     ctx.setTransform(1/pixel,0,0,1/pixel,0,0);
   }
@@ -63,10 +73,10 @@ export function setupScene(art, cat, canvas, state) {
     for(const [a,b,c,d] of sparks){
       if(cafe || state.rain()){
         const x=toX(.04+.92*a),y=toY((b+t*(.12+d*.28))%1);
-        const indoors=cafe && (x>toX(.65)&&y>toY(.26)||y>toY(.64));
+        const indoors=(cafe||id==='poyi'||id==='nap') && (x>toX(.65)&&y>toY(.26)||y>toY(.64));
         if(!indoors&&y<toY(.78)) box(x,y,unit,'#acecff',.11+.3*c,(1+4*c)*unit);
       }
-      if(id==='rally' || id==='golden') {
+      if(id==='rally'||id==='golden'||id==='nap'||id==='duo') {
         const x=toX(a+Math.sin(t*.4+c*10)*.021);
         const y=toY(.44+.48*b+.034*Math.cos(c*5+t*.64));
         if(x<toX(.65)||x>toX(.8)){
@@ -89,12 +99,25 @@ export function setupScene(art, cat, canvas, state) {
         box(toX(.609-.188*u+.0026*i),toY(.047+.116*u-.0016*i),unit*1.5,'#fff4cd',(1-i/13)*Math.sin(u*Math.PI));
       }
     }
+    // Pulse the eight pads on Poyi’s desk in time with the player clock.
+    if(id==='poyi'&&state.playing()){
+      const mobile=portrait.matches;
+      const step=Math.floor(state.seconds()*2.9)%8;
+      const seq=[0,5,2,7,4,1,6,3];
+      const phase=state.seconds()*2.9%1;
+      const index=seq[step],row=index<4?0:1,col=index%4;
+      const x=mobile ? .614+.0298*col-.011*row : .65+.0266*col-.008*row;
+      const y=mobile ? .561+.0106*row : .666+.022*row;
+      const side=Math.max(2,Math.floor(w*(mobile ? .018 : .015)));
+      box(toX(x)-side/2,toY(y)-side/5,side,'#fff8ae',.75*(1-phase),Math.round(side*.38));
+    }
     if(state.playing() || now-birth<1700) {
       const pet=now-birth<1700;
       const v=pet?(now-birth)/1700:(t%6)/3.7;
       if(v<1) {
-        const x=(portrait.matches?(code ? 0.51 : 0.57) : 0.646)-.029*v+Math.sin(v*8)*.005;
-        const y=(portrait.matches?(code ? 0.47 : 0.405):(code ? 0.44:train ? 0.38 : 0.31))-v*.11;
+        const poyi=id==='poyi', nap=id==='nap', duo=id==='duo';
+        const x=(portrait.matches?(code ? .51:poyi ? .54:nap ? .68:duo ? .675:.57):(nap ? .73:poyi ? .611:duo ? .699:.646))-.029*v+Math.sin(v*8)*.005;
+        const y=(portrait.matches?(code ? .47:nap ? .44:duo ? .395:.405):(code ? .44:nap ? .46:duo ? .265:train ? .38:.31))-v*.11;
         symbol(pet?heart:notes,toX(x),toY(y),Math.max(2,Math.round(w/520)),Math.sin(v*Math.PI),pet?'#ff8aa5':'#ffe8bb');
       }
     }
@@ -102,7 +125,7 @@ export function setupScene(art, cat, canvas, state) {
   function schedule() {
     cancelAnimationFrame(frame);
     ctx.clearRect(0,0,W||0,H||0);
-    if(!document.hidden&&!reduced.matches)frame=requestAnimationFrame(paint);
+    if(!suspended&&!document.hidden&&!reduced.matches)frame=requestAnimationFrame(paint);
   }
   const observer=new ResizeObserver(resize);
   observer.observe(art);
@@ -141,6 +164,7 @@ export function setupScene(art, cat, canvas, state) {
       }
       resize();
     },
+    suspend(value){suspended=value;schedule()},
     pet(){birth=performance.now()},
     resize
   };

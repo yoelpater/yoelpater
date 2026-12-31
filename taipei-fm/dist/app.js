@@ -1,7 +1,9 @@
 import { icon, drawLogo } from './icons.js';
-import { tracks, bonus, clock, clamp, getCountdown, Queue } from './radio.js';
+import { tracks, bonus, home, prize, clock, clamp, getCountdown, Queue } from './radio.js';
 import { Mixer, defaults } from './audio.js';
 import { setupScene } from './scene.js';
+
+import { setupArcade } from './arcade.js';
 
 const $=id=>document.getElementById(id);
 const app=$('app'), media=$('song'), panel=$('panel'), body=$('panelBody');
@@ -9,9 +11,12 @@ const storageKey='taipei-fm.v1';
 let saved={};
 try {saved=JSON.parse(localStorage.getItem(storageKey))||{}} catch {}
 const q=new Queue(saved.queue || {});
+// Introduce Poyi once, keeping previous likes, repeat, shuffle and unlocks.
+if(saved.edition!==2)q.select(home,false);
 const mixer=new Mixer(media,saved.mix,msg=>{toast(msg);save();if(panel.open&&panelName==='mixer')renderMixer()});
 const scene=setupScene($('art'),$('cat'),$('weather'),{
   playing:()=>!media.paused,
+  seconds:()=>media.currentTime,
   rain:()=>mixer.levels.rain>0 && !media.paused && !mixer.muted
 });
 let duration=q.current.duration, panelName='', timer=null, timerLength=25, endPause=true;
@@ -20,7 +25,7 @@ let rememberedVolume=mixer.levels.music||70;
 const eq=document.querySelector('.track-info .eq').outerHTML;
 const formatTime=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'});
 function save(){
-  try {localStorage.setItem(storageKey,JSON.stringify({queue:q.snapshot(),mix:mixer.levels,timerLength,endPause}))}catch{}
+  try {localStorage.setItem(storageKey,JSON.stringify({edition:2,queue:q.snapshot(),mix:mixer.levels,timerLength,endPause}))}catch{}
 }
 function toast(message,ms=2700) {
   clearTimeout(toastTimeout);
@@ -96,16 +101,18 @@ function renderScenes(scroll=false){
     }).join('');
   }
   const buttons=[...$('scenes').children];
-  buttons.forEach((el,i)=>{
+  buttons.forEach(el=>{
+    const i=Number(el.dataset.index);
     el.classList.toggle('selected',q.index===i);
     el.setAttribute('aria-pressed',String(q.index===i));
   });
-  const selected=buttons[q.index];
+  const selected=buttons[q.all.indexOf(q.index)];
   const strip=$('scenes');
   if(selected&&strip.scrollWidth>strip.clientWidth) {
     const {left,right}=selected.getBoundingClientRect();
-    if(right>window.innerWidth-8 || left<8) {
-      strip.scrollTo({left:strip.scrollLeft+left+selected.clientWidth/2-window.innerWidth/2,
+    const bounds=strip.getBoundingClientRect();
+    if(right>bounds.right-4 || left<bounds.left+4) {
+      strip.scrollTo({left:strip.scrollLeft+left-bounds.left+(selected.clientWidth-strip.clientWidth)/2,
         behavior:scroll&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});
     }
   }
@@ -130,6 +137,8 @@ function tune(play=true) {
   renderScenes(play);
   scene.set(track.id);
   metadata(track);
+  $('wallpaper').href='./art/'+track.id+(matchMedia('(orientation:portrait)').matches?'-portrait':'')+'.webp';
+  $('cat').setAttribute('aria-label',track.id==='poyi'||track.id==='nap'?'Pet Poyi and toggle purring':track.id==='duo'?'High five the cats':'Say hello to the tabby');
   setProgress(0);
   refreshControls();
   if(media.dataset.id!==track.id||media.error) {
@@ -142,6 +151,7 @@ function tune(play=true) {
   if(panel.open&&panelName==='queue')renderQueue();
 }
 async function start(){
+  if(arcade.inStudio())return;
   mixer.prepare();
   if(media.error)media.load();
   wantsPlay=true;
@@ -197,7 +207,7 @@ function volumeChange(value) {
 function setCinema(enabled){
   cinema=enabled;
   app.classList.toggle('cinema',enabled);
-  $('reveal').hidden=!enabled;
+  $('cinemaTools').hidden=!enabled;
   $('timerStatus').hidden=!(enabled&&timer);
   scene.resize();
   showReveal();
@@ -206,11 +216,18 @@ function setCinema(enabled){
 function showReveal(){
   if(!cinema)return;
   clearTimeout(hideButton);
-  $('reveal').classList.remove('sleep');
-  hideButton=setTimeout(()=>$('reveal').classList.add('sleep'),2800);
+  $('cinemaTools').classList.remove('sleep');
+  hideButton=setTimeout(()=>$('cinemaTools').classList.add('sleep'),2800);
 }
 function petCat(){
-  if(!q.bonus) {
+  if(q.current.id==='nap'||q.current.id==='poyi'){
+    const on=!mixer.levels.purr;
+    setLevel('purr',on?70:0);
+    if(on&&media.paused)start();
+    toast(on?'Poyi is purring. Adjust the volume in Mixer.':'Poyi has gone quiet.');
+  } else if(q.index===prize) {
+    toast('Two paws. One more round?');
+  } else if(!q.bonus) {
     q.bonus=true;
     q.select(bonus,false);
     tune();
@@ -274,7 +291,7 @@ function renderQueue(){
   };
 }
 function renderMixer(){
-  const labels={music:'Music',rain:'Rain on glass',night:'Night insects',vinyl:'Vinyl crackle'};
+  const labels={music:'Music',rain:'Rain on glass',night:'Night insects',vinyl:'Vinyl crackle',purr:'Purring'};
   body.innerHTML=Object.entries(labels).map(([key,label])=>{
     const value=mixer.levels[key];
     return '<div class="mixrow"><label for="mix-'+key+'">'+icon(key)+label+'</label><output for="mix-'+key+'">'+value+'%</output><input id="mix-'+key+'" type="range" min="0" max="100" value="'+value+'"></div>';
@@ -341,7 +358,7 @@ function tick() {
   if(timer && getCountdown(timer,now)===0) {
     const finish=timer.pauseMusic;
     timer=null;
-    if(finish)pause();else mixer.chime();
+    if(finish){arcade.stopResume();pause()}else mixer.chime();
     if(panel.open&&panelName==='timer')panel.close();
     toast(finish?'Time’s up. Music paused.':'Time’s up. Take a breather.',5500);
   }
@@ -367,6 +384,16 @@ function openPanel(name){
 }
 $('brand').innerHTML=drawLogo();
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+const arcade=setupArcade({
+  media,toggle,pause,start,
+  audio:()=>{mixer.prepare();return mixer.context},
+  suspend:scene.suspend,
+  prize:()=>q.prize,
+  unlock:()=>{q.prize=true;q.reset();renderScenes();save()},
+  listen:()=>select(prize)
+});
+$('games').onclick=()=>arcade.open();
+$('pads').onclick=()=>arcade.open('studio');
 $('play').onclick=toggle;
 $('prev').onclick=()=>step(-1);
 $('next').onclick=()=>step(1);
@@ -381,10 +408,13 @@ $('scenes').onclick=e=>{
   const choice=e.target.closest('[data-index]');
   if(choice)select(+choice.dataset.index);
 };
+matchMedia('(orientation:portrait)').addEventListener?.('change',e=>{
+  $('wallpaper').href='./art/'+q.current.id+(e.matches?'-portrait':'')+'.webp';
+});
 $('expand').onclick=()=>setCinema(true);
 $('reveal').onclick=()=>setCinema(false);
 app.addEventListener('pointermove',showReveal);
-$('art').addEventListener('click',e=>{if(cinema&&e.target!==$('cat'))setCinema(false)});
+$('art').addEventListener('click',e=>{if(cinema&&e.target!==$('cat')&&e.target!==$('pads'))setCinema(false)});
 for(const name of ['timer','mixer','queue'])$(name).onclick=()=>openPanel(name);
 $('close').onclick=()=>panel.close();
 panel.addEventListener('click',e=>{
@@ -393,14 +423,14 @@ panel.addEventListener('click',e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();
 });
 document.addEventListener('keydown',e=>{
-  if(panel.open || e.altKey || e.metaKey || e.ctrlKey || e.isComposing)return;
+  if(panel.open || $('arcade').open || e.altKey || e.metaKey || e.ctrlKey || e.isComposing)return;
   if(e.key==='Escape'&&cinema){setCinema(false);return}
   if(e.key===' ' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible') && !cinema)return;
   if(e.target instanceof HTMLInputElement && e.key.startsWith('Arrow'))return;
   const actions={' ':toggle,arrowleft:()=>seek(media.currentTime-10),arrowright:()=>seek(media.currentTime+10),
     arrowup:()=>volumeChange(mixer.levels.music+5),arrowdown:()=>volumeChange(mixer.levels.music-5),
     p:()=>step(-1),n:()=>step(1),m:toggleMute,s:()=>toggleSetting('shuffle'),r:()=>toggleSetting('repeat'),
-    f:()=>setCinema(!cinema),l:toggleLike};
+    f:()=>setCinema(!cinema),l:toggleLike,a:()=>arcade.open()};
   const act=actions[e.key.toLowerCase()];
   if(act){e.preventDefault();if(!e.repeat||e.key.startsWith('Arrow'))act()}
 });

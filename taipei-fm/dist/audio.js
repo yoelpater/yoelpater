@@ -1,6 +1,6 @@
 // Keep the soundtrack in a native media element for media keys and lock-screen playback.
 // Only decode the short ambience loops when a listener actually turns a layer up.
-export const defaults = {music:70, rain:0, night:0, vinyl:0};
+export const defaults = {music:70, rain:0, night:0, vinyl:0, purr:0};
 export class Mixer {
   constructor(media, state, onError) {
     this.media=media;
@@ -71,7 +71,7 @@ export class Mixer {
     this.media.muted=this.muted||!vol;
     if(this.nativeVolume)this.media.volume=vol;
     if(this.gain)this.gain.gain.setTargetAtTime(vol,this.context.currentTime,.035);
-    for (const key of ['rain','night','vinyl']){
+    for (const key of ['rain','night','vinyl','purr']){
       const v=(!this.active||this.muted)?0:this.levels[key]/100;
       const layer=this.layers[key];
       if(!layer && v){this.load(key);continue}

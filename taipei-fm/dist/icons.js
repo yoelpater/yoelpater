@@ -1,5 +1,11 @@
 // Icons share a 24-unit grid. The logo uses a separate hand-set bitmap alphabet.
 const icons = {
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  game: '<path d="M7 5.5h10c2.7 0 3.3 1.4 4 4.3l1.1 6.3c.5 3-2.3 4-4.1 2.1l-2.6-2.8H8.6L6 18.2c-1.8 1.9-4.6.9-4.1-2.1L3 9.8c.7-2.9 1.3-4.3 4-4.3ZM6 10.6h4M8 8.6v4M15 11.7h.1M17.4 9.5h.1"/>',
+  purr: '<path d="M4 10V3l5 3.5a11 11 0 0 1 6 0L20 3v7c4 5-1 11-8 11S0 15 4 10ZM7 13l2-1 1 1m4 0 1-1 2 1m-6 3h2"/>',
+  back: '<path d="M19 12H5l6-6m-6 6 6 6"/>',
+  right: '<path d="m9 5 7 7-7 7"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/>',
   timer: '<circle cx="12" cy="14" r="8"/><path d="M9.5 2h5M12 2v3m6 2 1.8-1.8M12 14l3-4"/>',
   sliders: '<path d="M5 3v6m0 4v8M12 3v11m0 4v3m7-18v2m0 4v12"/><circle cx="5" cy="11" r="2.1"/><circle cx="12" cy="16" r="2.1"/><circle cx="19" cy="7" r="2.1"/>',
   expand: '<path d="M8.5 4H4v4.5M15.5 4H20v4.5m0 7V20h-4.5m-7 0H4v-4.5"/>',
@@ -50,4 +56,3 @@ export function drawLogo() {
   }
   return '<svg viewBox="0 0 '+x+' 11" aria-hidden="true">'+paths+'</svg>';
 }
-

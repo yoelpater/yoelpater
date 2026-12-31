@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { statSync } from 'node:fs';
-import { Queue, tracks, bonus, clock, getCountdown } from '../dist/radio.js';
+import { Queue, tracks, bonus, home, prize, clock, getCountdown } from '../dist/radio.js';
 
-test('starts at the rooftop, cycles in both directions and keeps the bonus hidden',()=>{
+test('starts with Poyi, cycles in both directions and keeps the bonus hidden',()=>{
   const q=new Queue();
-  assert.equal(q.current.id,'golden');
+  assert.equal(q.current.id,'poyi');
   q.step(-1);
   assert.equal(q.current.id,'code');
   q.step(1,true);
-  assert.equal(q.current.id,'golden');
+  assert.equal(q.current.id,'poyi');
   q.select(bonus);
-  assert.equal(q.current.id,'golden');
+  assert.equal(q.current.id,'poyi');
 });
 test('the cat unlock persists, including repeat and favorites',()=>{
   const q=new Queue();
@@ -24,7 +24,7 @@ test('the cat unlock persists, including repeat and favorites',()=>{
   assert.equal(next.current.id,'sky');
   assert.ok(next.liked.has(bonus));
   next.step(1);
-  assert.equal(next.current.id,'golden');
+  assert.equal(next.current.id,'poyi');
 });
 test('shuffle plays a complete cycle, remembers previous and resumes in order',()=>{
   const q=new Queue({shuffle:true},()=>0.3);
@@ -54,7 +54,7 @@ test('favorites wrap, cope with removing a track and can always leave favorites 
 });
 test('invalid saved selections are not used',()=>{
   const q=new Queue({favorites:true,index:77,liked:['bad',57,bonus]});
-  assert.equal(q.index,0);
+  assert.equal(q.index,home);
   assert.equal(q.favorites,false);
   assert.equal(q.liked.size,0);
 });
@@ -73,5 +73,29 @@ test('all artwork, tracks and background sounds ship with the app',()=>{
     for(const suffix of ['','-small','-portrait'])shipped('art/'+id+suffix+'.webp');
     shipped('music/'+id+'.mp3');
   }
-  for(const name of ['night','rain','vinyl'])shipped('music/'+name+'.mp3');
+  for(const name of ['night','rain','vinyl','purr'])shipped('music/'+name+'.mp3');
+});
+
+test('existing favorites and tabby bonus map to the original tracks',()=>{
+  const q=new Queue({bonus:true,liked:[0,1,2,3,4,5]});
+  assert.deepEqual([...q.liked].map(i=>tracks[i].id),['golden','rally','cafe','train','code','sky']);
+  assert.equal(q.current.id,'poyi');
+  assert.ok(!q.all.includes(prize));
+});
+test('arcade unlock is independent of the New Year broadcast',()=>{
+  const q=new Queue();
+  assert.equal(q.all.length,7);
+  q.select(prize);
+  assert.equal(q.index,home);
+  q.prize=true;
+  q.select(prize);
+  q.toggleLike();
+  const restored=new Queue(q.snapshot());
+  assert.equal(restored.current.id,'duo');
+  assert.equal(restored.liked.has(prize),true);
+  assert.equal(restored.bonus,false);
+  restored.bonus=true;
+  assert.equal(new Set(restored.all).size,tracks.length);
+  restored.step(1);
+  assert.equal(restored.current.id,'poyi');
 });
