@@ -14,6 +14,20 @@ python3 -m http.server 8080 --directory dist
 
 Open [localhost on port 8080](http://localhost:8080). No install, bundler, API keys or backend required. Test with Node 22.12+ using `node --test tests/*.mjs`.
 
+## Poyi and the 25th Hour
+
+Tap the gold ticket or open [the direct route](http://localhost:8080/#25). At 23:59, Poyi catches a train that travels between days. The music starts with the first tap.
+
+- Turn the railway pieces to connect A and B. Undo, Reset and Hint are available.
+- Follow Mikan's lanterns by touch or with keys 1–5. Replay the phrase or enable Guide me. The melody is also shown visually.
+- Swap stars by tapping pairs, dragging or using the keyboard. Untangle both skies. Hint suggests a swap.
+- Choose a destination, make a personalized rail ticket and save its 2400 × 1128 PNG. The note is only used to draw the ticket in memory. Travel dates use Taipei time.
+- Chapters lets you replay any unlocked stop or revisit collected tickets. Find all three endings to unlock the last broadcast. Sound, chapter progress and collected endings are saved locally under `taipei-fm.hour.v1`.
+
+Use the left and right arrows to page through dialogue. Escape goes back. Leaving a puzzle resets its board. Returning to the radio resumes the previous track if it was playing, unless the sleep timer has expired.
+
+![The Night Express](dist/hour/cover.webp)
+
 ## Radio
 
 - Pick a scene or press Play. Seven tracks are available immediately and two more are hidden. The queue wraps to the beginning. Repeat loops one track. Shuffle keeps a history for Previous.
@@ -56,5 +70,5 @@ The drum machine in Poyi’s Place opens Beat Studio directly. The radio pauses 
 - `dist/audio.js` mixes Web Audio loops with native audio. `dist/scene.js` maps the canvas effects and tap targets to separately composed portrait and landscape illustrations.
 - `dist/arcade.js` loads each activity on demand. The two games in `dist/games/` draw their scenery and character sprites on canvas. `dist/studio.js` synthesizes its own instruments for playback and export.
 - Favorites, radio settings, best scores, stamps and grooves stay in this browser's local storage under `taipei-fm.v1`, `taipei-fm.arcade.v1` and `taipei-fm.beats.v1`. Clearing site data resets them. No analytics.
-- The radio music, ambient loops, cover art and scene illustrations were AI-generated for this project. The purr is synthesized. The tracks were edited for level, gaps and fades. The illustrations show an imagined Taipei.
+- The radio music, ambient loops, cover art, scene illustrations, story score and final voice performance were AI-generated for this project. The purr is synthesized. The tracks were edited for level, gaps and fades. The illustrations show an imagined Taipei.
 - The bundled Latin subsets of DM Sans and DM Mono use the SIL Open Font License. See `dist/fonts/` for the licenses.

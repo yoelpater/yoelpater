@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./arcade.css">
   <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./hour/hour.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -32,6 +33,7 @@
       <h1><img src="./radio.svg" alt=""><span id="brand" aria-hidden="true"></span><span class="sr">Taipei FM</span></h1>
       <div class="tools">
         <div class="clock"><span data-icon="map"></span><span>Taipei</span> <time id="time"></time></div>
+        <button id="depart" aria-label="Play Poyi and the 25th Hour" aria-haspopup="dialog" title="Poyi and the 25th Hour"></button>
         <button class="glass" id="games" aria-label="Poyi’s Arcade" aria-haspopup="dialog" title="Poyi’s Arcade (A)"><span data-icon="game"></span><span class="name">Arcade</span></button>
         <button class="glass" id="timer" aria-label="Timer" aria-haspopup="dialog"><span data-icon="timer"></span><span class="name">Timer</span></button>
         <button class="glass" id="mixer" aria-label="Sound mixer" aria-haspopup="dialog"><span data-icon="sliders"></span><span class="name">Mixer</span></button>
@@ -87,6 +89,14 @@
     </div>
     <div id="cabinet"></div>
     <div id="stampToast" role="status" hidden></div>
+  </dialog>
+  <dialog id="hour" aria-label="Poyi and the 25th Hour">
+    <div class="hr-bar">
+      <button id="hrBack"></button>
+      <div id="hrLabel"></div>
+      <button id="hrVolume"></button>
+    </div>
+    <div id="hrStage" tabindex="-1"></div>
   </dialog>
   <noscript>Please turn on JavaScript to play Taipei FM.</noscript>
 </body>

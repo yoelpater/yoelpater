@@ -3,6 +3,7 @@ import { tracks, bonus, home, prize, clock, clamp, getCountdown, Queue } from '.
 import { Mixer, defaults } from './audio.js';
 import { setupScene } from './scene.js';
 
+import { setupStory } from './hour/story.js';
 import { setupArcade } from './arcade.js';
 
 const $=id=>document.getElementById(id);
@@ -151,7 +152,7 @@ function tune(play=true) {
   if(panel.open&&panelName==='queue')renderQueue();
 }
 async function start(){
-  if(arcade.inStudio())return;
+  if(arcade.inStudio() || $('hour').open)return;
   mixer.prepare();
   if(media.error)media.load();
   wantsPlay=true;
@@ -358,7 +359,7 @@ function tick() {
   if(timer && getCountdown(timer,now)===0) {
     const finish=timer.pauseMusic;
     timer=null;
-    if(finish){arcade.stopResume();pause()}else mixer.chime();
+    if(finish){arcade.stopResume();story.sleep();pause()}else mixer.chime();
     if(panel.open&&panelName==='timer')panel.close();
     toast(finish?'Time’s up. Music paused.':'Time’s up. Take a breather.',5500);
   }
@@ -392,6 +393,13 @@ const arcade=setupArcade({
   unlock:()=>{q.prize=true;q.reset();renderScenes();save()},
   listen:()=>select(prize)
 });
+const story=setupStory({
+  media,pause,start,suspend:scene.suspend,
+  blocked:()=>panel.open || $('arcade').open,
+  muted:()=>mixer.muted,
+  audio:()=>{mixer.prepare();return mixer.context},
+  restore:()=>{metadata(q.current);showReveal()}
+});
 $('games').onclick=()=>arcade.open();
 $('pads').onclick=()=>arcade.open('studio');
 $('play').onclick=toggle;
@@ -423,7 +431,7 @@ panel.addEventListener('click',e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();
 });
 document.addEventListener('keydown',e=>{
-  if(panel.open || $('arcade').open || e.altKey || e.metaKey || e.ctrlKey || e.isComposing)return;
+  if(panel.open || $('arcade').open || $('hour').open || e.altKey || e.metaKey || e.ctrlKey || e.isComposing)return;
   if(e.key==='Escape'&&cinema){setCinema(false);return}
   if(e.key===' ' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible') && !cinema)return;
   if(e.target instanceof HTMLInputElement && e.key.startsWith('Arrow'))return;
@@ -439,3 +447,9 @@ if(Number.isInteger(saved.timerLength))timerLength=clamp(saved.timerLength,1,180
 if(typeof saved.endPause==='boolean')endPause=saved.endPause;
 attachAudio();tune(false);
 tick();setInterval(tick,500);
+function followLink(){
+  if(location.hash==='#25')story.open();
+  else if($('hour').open)story.close();
+}
+window.addEventListener('hashchange',followLink);
+followLink();
