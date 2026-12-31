@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171026">
+  <meta name="description" content="A pocket radio for Taipei evenings. Pick a scene, mix the sounds of the city and let the music play.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Taipei FM</title>
+  <link rel="icon" type="image/svg+xml" href="./radio.svg">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" href="./fonts/sans-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="./art/golden.webp" as="image" media="(min-aspect-ratio: 4/5)">
+  <link rel="preload" href="./art/golden-portrait.webp" as="image" media="(max-aspect-ratio: 4/5)">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main id="app" aria-label="Taipei FM">
+    <div class="art" id="art">
+      <picture class="skyline" data-id="golden"><source media="(max-aspect-ratio: 4/5)" srcset="./art/golden-portrait.webp"><img alt="" src="./art/golden.webp" fetchpriority="high"></picture>
+      <canvas aria-hidden="true" id="weather"></canvas>
+      <button id="cat" aria-label="Say hello to the cat" title="Say hello" type="button"></button>
+    </div>
+    <div class="shade"></div>
+    <header>
+      <h1><img src="./radio.svg" alt=""><span id="brand" aria-hidden="true"></span><span class="sr">Taipei FM</span></h1>
+      <div class="tools">
+        <div class="clock"><span data-icon="map"></span><span>Taipei</span> <time id="time"></time></div>
+        <button class="glass" id="timer" aria-label="Timer" aria-haspopup="dialog"><span data-icon="timer"></span><span class="name">Timer</span></button>
+        <button class="glass" id="mixer" aria-label="Sound mixer" aria-haspopup="dialog"><span data-icon="sliders"></span><span class="name">Mixer</span></button>
+        <button class="glass square" id="expand" aria-label="Enter cinema mode" title="Cinema mode (F)"><span data-icon="expand"></span></button>
+      </div>
+    </header>
+    <button id="reveal" hidden aria-label="Show player controls"><span data-icon="shrink"></span></button>
+    <div id="timerStatus" hidden><span data-icon="timer"></span><span></span></div>
+    <section class="deck" aria-label="Radio player">
+      <div class="player">
+        <div class="track">
+          <div class="track-heading">
+            <h2 id="title" aria-live="polite">Golden Hour</h2>
+            <button id="like" title="Favorite" aria-label="Favorite" aria-pressed="false"><span data-icon="heart"></span></button>
+          </div>
+          <div class="track-info"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="genre">Lo-fi beats</span><span class="divider">·</span><span id="place">Dadaocheng</span></div>
+        </div>
+        <div class="transport">
+          <button id="shuffle" class="small" aria-label="Shuffle" aria-pressed="false" title="Shuffle (S)"><span data-icon="shuffle"></span></button>
+          <button id="prev" aria-label="Previous track" title="Previous (P)"><span data-icon="prev"></span></button>
+          <button id="play" aria-label="Play" title="Play (Space)"><span data-icon="play"></span></button>
+          <button id="next" aria-label="Next track" title="Next (N)"><span data-icon="next"></span></button>
+          <button id="repeat" class="small" aria-label="Repeat track" aria-pressed="false" title="Repeat track (R)"><span data-icon="repeat"></span></button>
+        </div>
+        <div class="volume">
+          <button id="mute" aria-label="Mute" title="Mute (M)"><span data-icon="volume"></span></button>
+          <input type="range" id="volume" aria-label="Volume" min="0" max="100" value="70">
+          <button id="queue" aria-label="Play queue" title="Play queue" aria-haspopup="dialog"><span data-icon="queue"></span></button>
+        </div>
+        <div class="progress">
+          <span id="elapsed">0:00</span>
+          <input id="seek" aria-label="Seek" type="range" min="0" max="142" step="0.1" value="0">
+          <span id="total">2:22</span>
+        </div>
+      </div>
+      <nav id="scenes" aria-label="Choose a scene"></nav>
+    </section>
+    <div id="toast" hidden role="status"></div>
+    <audio id="song" preload="metadata" playsinline></audio>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="panel-top"><h2 id="panelTitle"></h2><button id="close" aria-label="Close"><span data-icon="close"></span></button></div>
+    <div id="panelBody"></div>
+  </dialog>
+  <noscript>Please turn on JavaScript to play Taipei FM.</noscript>
+</body>
+</html>

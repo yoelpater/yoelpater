@@ -1,0 +1,14 @@
+{
+  "name": "Taipei FM",
+  "short_name": "Taipei FM",
+  "description": "Music and pixel art for a few minutes away.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#171026",
+  "background_color": "#171026",
+  "icons": [
+    { "src": "./icon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./radio.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
